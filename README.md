@@ -91,27 +91,22 @@ Quando o tipo nao possui decoder especifico, o RDATA e exibido em hexadecimal.
 
 ```text
 dns-sniffer/
-|-- main.go               # ponto de entrada no Linux
-|                         # abre raw socket AF_PACKET e le frames da interface
+|-- cmd/
+|   `-- dns_scan/
+|       `-- main.go       # ponto de entrada do binario
 |
-|-- main_windows.go       # ponto de entrada no Windows
-|                         # usa Npcap/gopacket e aplica filtro BPF para DNS
+|-- internal/
+|   `-- sniffer/
+|       |-- linux.go            # runner Linux com raw socket AF_PACKET
+|       |-- windows.go          # runner Windows com Npcap/gopacket
+|       |-- unsupported.go      # fallback para sistemas nao suportados
+|       |-- packet.go           # valida Ethernet/IPv4, identifica UDP/TCP e extrai payload DNS
+|       |-- dns_parser.go       # parser DNS e decodificacao de registros
+|       |-- common.go           # flags, interfaces, impressao e estatisticas
+|       `-- utils.go            # cores ANSI, horario, IPv4 e escrita de logs
 |
-|-- main_unsupported.go   # fallback para sistemas operacionais nao suportados
-|
-|-- packet.go             # camada de pacote
-|                         # valida Ethernet/IPv4, identifica UDP/TCP e extrai payload DNS
-|
-|-- dns_parser.go         # camada de protocolo DNS
-|                         # parseia header, questions, answers, authorities e additionals
-|                         # decodifica registros como A, AAAA, CNAME, MX, TXT, SOA e SRV
-|
-|-- common.go             # camada de aplicacao
-|                         # trata flags, listagem de interfaces, impressao e resumo da captura
-|
-|-- utils.go              # utilitarios
-|                         # cores ANSI, horario, validacao de IPv4 e escrita de logs
-|
+|-- Makefile
+|-- .gitignore
 |-- go.mod
 |-- go.sum
 `-- README.md
@@ -120,7 +115,8 @@ dns-sniffer/
 Fluxo interno:
 
 ```text
-main.go / main_windows.go
+cmd/dns_scan/main.go
+  -> internal/sniffer/linux.go ou windows.go
   -> captura pacote bruto da interface
   -> packet.go filtra IPv4 + UDP/TCP porta 53
   -> dns_parser.go interpreta a mensagem DNS
@@ -131,7 +127,7 @@ main.go / main_windows.go
 ## Como compilar
 
 ```bash
-go build -o dns_scan .
+go build -o dns_scan ./cmd/dns_scan
 ```
 
 Se estiver em um ambiente com `make` disponivel:
@@ -161,15 +157,15 @@ Pre-requisitos:
 Comandos:
 
 ```powershell
-go run . -list-interfaces
-go run . -i "Wi-Fi 3"
-go run . -i "Wi-Fi 3" -t 192.168.1.42 -v -o capture.log
+go run ./cmd/dns_scan -list-interfaces
+go run ./cmd/dns_scan -i "Wi-Fi 3"
+go run ./cmd/dns_scan -i "Wi-Fi 3" -t 192.168.1.42 -v -o capture.log
 ```
 
 Tambem e possivel informar diretamente o device Npcap em `-i`, por exemplo:
 
 ```powershell
-go run . -i "\\Device\\NPF_{GUID}"
+go run ./cmd/dns_scan -i "\\Device\\NPF_{GUID}"
 ```
 
 ## Flags

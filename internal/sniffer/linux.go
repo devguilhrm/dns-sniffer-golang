@@ -1,6 +1,6 @@
 //go:build linux
 
-package main
+package sniffer
 
 import (
 	"errors"
@@ -17,7 +17,7 @@ const (
 	bufferSize = 65536
 )
 
-func main() {
+func Run() {
 	opts, ok := parseArgs()
 	if !ok {
 		os.Exit(1)

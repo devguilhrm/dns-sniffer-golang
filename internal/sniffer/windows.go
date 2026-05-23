@@ -1,6 +1,6 @@
 //go:build windows
 
-package main
+package sniffer
 
 import (
 	"fmt"
@@ -19,7 +19,7 @@ const (
 	snapshotLen = 65535
 )
 
-func main() {
+func Run() {
 	opts, ok := parseArgs()
 	if !ok {
 		os.Exit(1)

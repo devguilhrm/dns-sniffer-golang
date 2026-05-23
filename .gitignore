@@ -1,0 +1,3 @@
+*.log
+/dns_scan
+/dns_scan.exe
